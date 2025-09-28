@@ -8,6 +8,10 @@ from fastapi.middleware.cors import CORSMiddleware
 # from fastapi import Depends
 from routes.todo_routes import router as todo_router
 from routes.archive_routes import router as archive_router
+from database import engine, Base
+
+# Create database tables
+Base.metadata.create_all(bind=engine)
 
 # 1. 初始化 FastAPI 应用
 app = FastAPI(

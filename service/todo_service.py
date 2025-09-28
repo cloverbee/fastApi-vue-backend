@@ -1,51 +1,94 @@
 from typing import List, Optional
-from models.todo import Todo
-from dto.todo_dto import TodoCreateRequestDto
+from models.todo import Todo  # Your business entity
+from dto.todo_dto import TodoCreateRequestDto, ChangeStateRequestDto
+from repository.todo_repo import TodoRepository  # New repository layer
 
 
 class TodoService:
-    def __init__(self):
-        self.todo_repository = {}
-        self.curr_idx = 0
+    # 依赖注入：通过构造函数接收仓库 库实例（不再自己管理存储）
+    def __init__(self, repo: TodoRepository):
+        self.repo = repo  # 使用数据库仓库代替内存字典
 
     def create_todo(self, requestDto: TodoCreateRequestDto) -> Todo:
-        # self.todo_repository[self.curr_idx]
-        # = Todo(todoCreateRequestDto.id, todoCreateRequestDto.desc)
-
-        # 1. 生成新ID
-        new_id = self.curr_idx + 1
-        self.curr_idx += 1
-
-        # 2. 创建Todo实体（业务模型）models
-        new_todo = Todo(
-            id=new_id, title=requestDto.title, completed=requestDto.completed
-        )
-
-        # 3. 存储到仓库
-        self.todo_repository[new_id] = new_todo
-        return new_todo
+        """创建新任务 - 现在通过仓库保存到数据库"""
+        return self.repo.create(requestDto)
 
     def get_todolist(self) -> List[Todo]:
-        return list(self.todo_repository.values())
+        """获取所有任务 - 从数据库查询询"""
+        return self.repo.get_all()
 
     def clear_todolist(self) -> bool:
-        self.todo_repository = {}
-        return True
+        """清空所有任务 - 新增数据库批量除逻辑"""
+        return self.repo.clear_all()
 
     def delete_todo(self, delete_id: int) -> Optional[int]:
+        """删除指定任务 - 从数据库除"""
         if not delete_id:
             return None
-        else:
-            # res = self.todo_repository[delete_id]
-            del self.todo_repository[delete_id]
-            return delete_id
+        # 调用仓库执行数据库除
+        success = self.repo.delete(delete_id)
+        return delete_id if success else None
 
-    def change_status(self, change_status_id: int, new_status: bool) -> Optional[int]:
-        if not change_status_id:
+    def change_status(self, change_request: ChangeStateRequestDto) -> Optional[int]:
+        """修改任务状态 - 更新数据库记录"""
+        todo_id = change_request.todo_id
+        new_status = change_request.completed
+
+        if not todo_id:
             return None
-        else:
-            self.todo_repository[change_status_id].completed = new_status
-            return change_status_id
+        # 调用仓库执行数据库更新
+        success = self.repo.update_status(todo_id, new_status)
+        return todo_id if success else None
+
+
+# from typing import List, Optional
+# from models.todo import Todo
+# from dto.todo_dto import TodoCreateRequestDto
+#
+#
+# class TodoService:
+#     def __init__(self):
+#         self.todo_repository = {}
+#         self.curr_idx = 0
+#
+#     def create_todo(self, requestDto: TodoCreateRequestDto) -> Todo:
+#         # self.todo_repository[self.curr_idx]
+#         # = Todo(todoCreateRequestDto.id, todoCreateRequestDto.desc)
+#
+#         # 1. 生成新ID
+#         new_id = self.curr_idx + 1
+#         self.curr_idx += 1
+#
+#         # 2. 创建Todo实体（业务模型）models
+#         new_todo = Todo(
+#             id=new_id, title=requestDto.title, completed=requestDto.completed
+#         )
+#
+#         # 3. 存储到仓库
+#         self.todo_repository[new_id] = new_todo
+#         return new_todo
+#
+#     def get_todolist(self) -> List[Todo]:
+#         return list(self.todo_repository.values())
+#
+#     def clear_todolist(self) -> bool:
+#         self.todo_repository = {}
+#         return True
+#
+#     def delete_todo(self, delete_id: int) -> Optional[int]:
+#         if not delete_id:
+#             return None
+#         else:
+#             # res = self.todo_repository[delete_id]
+#             del self.todo_repository[delete_id]
+#             return delete_id
+#
+#     def change_status(self, change_status_id: int, new_status: bool) -> Optional[int]:
+#         if not change_status_id:
+#             return None
+#         else:
+#             self.todo_repository[change_status_id].completed = new_status
+#             return change_status_id
 
 
 #   from typing import Dict

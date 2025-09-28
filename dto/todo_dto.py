@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional  # 新增：导入Optional
 
 
@@ -13,6 +13,35 @@ class TodoCreateResponseDto(TodoCreateRequestDto):
     """返回任务时的格式（包含 ID）  创建Todo的响应DTO：返回给客户端的字段"""
 
     id: int  # 任务唯一标识
+
+
+class ChangeStateRequestDto(BaseModel):
+    """
+    DTO for requesting a todo status change.
+    Used to transfer data when updating a todo's completion state.
+    """
+
+    # ID of the todo item to update (must be a positive integer)
+    todo_id: int = Field(
+        ...,  # This field is required (cannot be omitted)
+        gt=0,  # Validation: must be greater than 0
+        description="ID of the todo item to update (positive integer)",
+    )
+
+    # New completion status (True = completed, False = incomplete)
+    completed: bool = Field(
+        ...,  # This field is required
+        description="New completion status for the todo (True/False)",
+    )
+
+    class Config:
+        """Pydantic model configuration"""
+
+        # Enable ORM compatibility (if needed for future use)
+        from_attributes = True
+
+        # Example data that will appear in Swagger UI documentation
+        json_schema_extra = {"example": {"todo_id": 5, "completed": True}}
 
 
 class ArchiveDto(BaseModel):
