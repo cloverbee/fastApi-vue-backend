@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: practice-server
+Version: 0.1.0
+Summary: A practice server project
+Author: Your Name
+Author-email: your.email@example.com
+Requires-Python: >=3.8

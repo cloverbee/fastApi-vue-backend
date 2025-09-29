@@ -44,11 +44,28 @@ class ChangeStateRequestDto(BaseModel):
         json_schema_extra = {"example": {"todo_id": 5, "completed": True}}
 
 
+# class ArchiveDto(BaseModel):
+#     id: int  # 存档唯一标识
+#     name: str  # 存档名称
+#     created_at: str  # 存档时间
+#     todos: list[TodoCreateResponseDto]  # 存档的任务列表
+
+
+# 1. 创建存档时使用的DTO（只包含需要用户输入的字段）
+class ArchiveCreateRequestDto(BaseModel):
+    name: str  # 只需要存档名称，其他字段由系统生成
+
+
+# 2. 返回存档信息时使用的DTO（包含所有字段）
 class ArchiveDto(BaseModel):
-    id: int  # 存档唯一标识
+    id: int  # 存档ID（数据库自增）
     name: str  # 存档名称
-    created_at: str  # 存档时间
-    todos: list[TodoCreateResponseDto]  # 存档的任务列表
+    created_at: str  # 存档时间（数据库生成）
+    todos: list[TodoCreateResponseDto]  # 存档包含的任务列表
+
+    # 如果需要将DTO转换为字典时包含所有字段，可添加以下配置
+    class Config:
+        from_attributes = True  # 替代原来的 orm_mode = True
 
 
 # class TodoCreateRequestDto(BaseModel):

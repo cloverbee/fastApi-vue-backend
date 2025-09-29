@@ -22,3 +22,9 @@ exclude = [
     ".venv",
     "dist",
 ]  # 排除检查的目录
+
+
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"

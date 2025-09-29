@@ -1,14 +1,18 @@
-# model/todo_db_model.py (new file for database models)
-from sqlalchemy import Column, Integer, String, Boolean
-from database import Base  # Import the Base class from your database setup
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey
+from sqlalchemy.orm import relationship
+from database import Base
 
 
 class TodoDB(Base):
-    """SQLAlchemy ORM模型：映射到数据库中的todos表"""
+    __tablename__ = "todos"
 
-    __tablename__ = "todos"  # 数据库表名
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String, nullable=False)
+    completed = Column(Boolean, default=False)
+    # 外键必须指向archives表的id
+    archive_id = Column(Integer, ForeignKey("archives.id"), nullable=True)
 
-    # 表字段定义（与业务实体对应，但包含数据库特定配置）
-    id = Column(Integer, primary_key=True, index=True)  # 主键，索引
-    title = Column(String, index=True, nullable=False)  # 任务标题，非空
-    completed = Column(Boolean, default=False)  # 完成状态，默认未完成
+    # 与ArchiveDB的todos属性关联（不使用backref，避免自动创建）
+    archive = relationship(
+        "ArchiveDB", back_populates="todos"  # 明确关联到ArchiveDB的todos属性
+    )

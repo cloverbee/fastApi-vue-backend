@@ -1,0 +1,7 @@
+README.md
+pyproject.toml
+setup.cfg
+practice_server.egg-info/PKG-INFO
+practice_server.egg-info/SOURCES.txt
+practice_server.egg-info/dependency_links.txt
+practice_server.egg-info/top_level.txt

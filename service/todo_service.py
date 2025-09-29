@@ -1,4 +1,7 @@
 from typing import List, Optional
+
+from sqlalchemy import text
+
 from models.todo import Todo  # Your business entity
 from dto.todo_dto import TodoCreateRequestDto, ChangeStateRequestDto
 from repository.todo_repo import TodoRepository  # New repository layer
@@ -17,9 +20,28 @@ class TodoService:
         """获取所有任务 - 从数据库查询询"""
         return self.repo.get_all()
 
-    def clear_todolist(self) -> bool:
-        """清空所有任务 - 新增数据库批量除逻辑"""
-        return self.repo.clear_all()
+    # def clear_todolist(self) -> bool:
+    #     """清空所有任务 - 新增数据库批量除逻辑"""
+    #     return self.repo.clear_all()
+    # def clear_todolist(self) -> None:
+    #     """只删除未关联到任何存档的任务（archive_id 为 None 的任务）"""
+    #     # 关键修复：添加条件，只删 archive_id 为 None 的任务
+    #     self.repo.delete_by_archive_id(archive_id=None)
+    #     print("已清除未关联到任何存档的任务")
+
+    def clear_todolist(self) -> None:
+        """只删除未关联到任何存档的任务（当前页面待办）"""
+        # 删除前查询任务状态（用text()包裹原生SQL）
+        all_todos = self.repo.db.execute(
+            text("SELECT id, title, archive_id FROM todos")  # 关键修复：添加text()
+        ).fetchall()
+        print("删除前所有任务状态：")
+        for todo in all_todos:
+            print(f"任务ID: {todo.id}, 标题: {todo.title}, 关联存档ID: {todo.archive_id}")
+
+        # 执行删除
+        self.repo.delete_by_archive_id(archive_id=None)
+        print("已清除未关联到任何存档的任务")
 
     def delete_todo(self, delete_id: int) -> Optional[int]:
         """删除指定任务 - 从数据库除"""

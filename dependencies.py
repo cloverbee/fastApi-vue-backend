@@ -1,4 +1,4 @@
-# from service.archive_service import ArchiveService
+from service.archive_service import ArchiveService
 
 # from service.todo_service import TodoService
 #
@@ -14,11 +14,14 @@
 #
 #
 
-
 from fastapi import Depends
 from sqlalchemy.orm import Session
 from service.todo_service import TodoService
 from repository.todo_repo import TodoRepository
+from repository.archive_repo import ArchiveRepository  # 导入归档仓库
+
+# from service.archive_service import ArchiveService  # 导入归档服务
+
 from database import get_db
 
 
@@ -32,5 +35,20 @@ def get_todo_service(
     return TodoService(repo)
 
 
-# def get_archive_service() -> ArchiveService:
-#     return archive_service_singleton
+# 1. 首先定义ArchiveRepository的依赖
+def get_archive_repository(
+    db: Session = Depends(get_db),  # 依赖数据库会话
+) -> ArchiveRepository:
+    return ArchiveRepository(db)  # 将数据库会话传入仓库
+
+
+# 2. 基于仓库依赖定义ArchiveService的依赖
+# def get_archive_service(
+#     archive_repo: ArchiveRepository = Depends(get_archive_repository)  # 依赖归档仓库
+# ) -> ArchiveService:
+#     return ArchiveService(archive_repo)  # 将仓库传入服务
+
+
+def get_archive_service(db: Session = Depends(get_db)) -> ArchiveService:
+    repo = ArchiveRepository(db)
+    return ArchiveService(repo)  # 确保能正常创建 Service 实例
